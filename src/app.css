@@ -1,6 +1,6 @@
 /* Trien Menukaart: the app itself. Variables have a ui- prefix: print.js sets --bg/--ink/... on :root for the print. */
-@font-face { font-family: "DM Sans"; src: url("fonts/dmsans-regular-webfont.woff2") format("woff2"); font-weight: 400; }
-@font-face { font-family: "DM Sans"; src: url("fonts/dmsans-bold-webfont.woff2") format("woff2"); font-weight: 700; }
+/* The app itself uses the system font (Segoe UI on Windows is made for ClearType; DM Sans has poor hinting there and
+   its "e" closes up at small sizes). DM Sans stays in the preview and the print: that comes from print.js. */
 
 :root {
   --ui-bg: #f6f3f0;
@@ -19,7 +19,7 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--ui-bg); color: var(--ui-ink); font: 16px/1.45 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { background: var(--ui-bg); color: var(--ui-ink); font: 16px/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ui-acc); outline-offset: 2px; }
