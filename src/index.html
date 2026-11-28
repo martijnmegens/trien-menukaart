@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trien Menukaart</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- First start / change login -->
+<main id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <svg class="login-mark" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M19.8 2.1h4.4M6 25.2a16 16 0 0 1 32 0"/><path d="M2 29.8h40"/></svg>
+    <h1>Trien Menukaart</h1>
+    <p class="muted">Eenmalig instellen. Martijn geeft je deze gegevens.</p>
+    <label>Adres van het beheer
+      <input name="site" type="url" required value="https://martijnmegens.com" autocomplete="url">
+    </label>
+    <label>App-sleutel
+      <input name="key" type="password" required placeholder="mk_…" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="login-msg" class="msg" role="alert"></p>
+    <div class="row-end">
+      <button type="button" id="login-cancel" class="btn" hidden>Annuleren</button>
+      <button type="submit" class="btn primary">Verbinden</button>
+    </div>
+  </form>
+</main>
+
+<div id="app" class="app" hidden>
+  <!-- Left: the menus -->
+  <nav class="side" aria-label="Menukaarten">
+    <div class="side-head">
+      <svg class="side-mark" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M19.8 2.1h4.4M6 25.2a16 16 0 0 1 32 0"/><path d="M2 29.8h40"/></svg>
+      <span>Menukaarten</span>
+    </div>
+    <ul id="menus" class="menus"></ul>
+    <div class="side-foot">
+      <button type="button" id="new-menu" class="btn wide">+ Nieuwe kaart</button>
+      <button type="button" id="reload" class="link">Lijst verversen</button>
+      <button type="button" id="settings" class="link">Instellingen</button>
+      <span id="layout-src" class="tiny muted"></span>
+    </div>
+  </nav>
+
+  <!-- Middle: editor -->
+  <section class="editor" aria-label="Bewerken">
+    <div id="empty" class="empty">Kies links een kaart.</div>
+    <div id="edit" hidden></div>
+  </section>
+
+  <!-- Right: preview + the two buttons -->
+  <section class="preview" aria-label="Voorbeeld">
+    <div class="bar">
+      <div>
+        <div class="tiny muted"><span id="pv-info"></span> · <button type="button" id="zoom" class="link tiny">Ware grootte</button></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </div>
+      <div class="bar-btns">
+        <button type="button" id="print" class="btn" disabled title="Ctrl+P">Afdrukken</button>
+        <button type="button" id="save" class="btn primary" disabled title="Ctrl+S">Opslaan en op de site</button>
+      </div>
+    </div>
+    <div id="warn" class="warn" hidden></div>
+    <div id="pv-scroll" class="pv-scroll">
+      <div id="pv-box" class="pv-box"><iframe id="pv" title="Voorbeeld van de kaart" tabindex="-1"></iframe></div>
+    </div>
+  </section>
+</div>
+
+<!-- Ask / confirm -->
+<dialog id="ask" class="dlg">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <div id="ask-body"></div>
+    <div class="row-end" id="ask-btns"></div>
+  </form>
+</dialog>
+
+<!-- What gets printed (filled just before printing) -->
+<div id="printroot"><div class="tm" id="printtm"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
