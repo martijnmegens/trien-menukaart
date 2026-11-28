@@ -37,7 +37,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.small { padding: 6px 12px; font-size: 15px; }
 .btn.wide { width: 100%; }
 .link { border: 0; background: none; padding: 2px 0; color: var(--ui-acc-d); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.icon { border: 0; background: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; color: var(--ui-mute); font-size: 20px; line-height: 1; display: inline-grid; place-items: center; flex: none; }
+.icon { border: 0; background: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; color: #5f5751; font-size: 20px; line-height: 1; display: inline-grid; place-items: center; flex: none; }
 .icon:hover:not(:disabled) { background: var(--ui-soft); color: var(--ui-ink); }
 .icon:disabled { color: #d6cfc9; cursor: default; }
 .icon.del:hover { color: var(--ui-red); background: var(--ui-red-bg); }
@@ -77,12 +77,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card-head .grow { flex: 1; min-width: 0; }
 .card-body { padding: 4px 16px 16px; }
 .card.closed .card-body { display: none; }
-.fold { font-size: 16px; transition: transform .15s; }
-.card.closed .fold { transform: rotate(-90deg); }
+.fold { transition: transform .15s; }
+.card:not(.closed) .fold { transform: rotate(90deg); }
+.icon svg { width: 22px; height: 22px; display: block; }
+.icon .fold { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .fold { transition: none; } }
 .kaart-title { font-size: 20px; font-weight: 700; }
 .sec-title { font-weight: 700; }
-.handle { cursor: grab; color: #8f857d; font-size: 24px; line-height: 1; letter-spacing: -3px; user-select: none; -webkit-user-select: none; padding: 0 4px; }
+.handle svg { width: 24px; height: 24px; display: block; }
+.handle { cursor: grab; color: #8f857d; display: inline-flex; user-select: none; -webkit-user-select: none; padding: 0 4px; }
 .handle:active { cursor: grabbing; }
 
 label.f { display: block; margin-top: 14px; font-weight: 700; font-size: 15px; }

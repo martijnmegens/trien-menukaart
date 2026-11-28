@@ -262,6 +262,16 @@
     return '<label class="f">' + esc(label) + hint + input + "</label>";
   }
 
+  // Icons as SVG (font symbols render small and differ per system)
+  var SV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"';
+  var I = {
+    fold: SV + ' class="fold"><path d="M8 5l10 7-10 7z" fill="currentColor"/></svg>',
+    up: SV + ' fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></svg>',
+    down: SV + ' fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg>',
+    del: SV + ' fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    grip: SV + ' fill="currentColor"><circle cx="9" cy="5.5" r="1.9"/><circle cx="15" cy="5.5" r="1.9"/><circle cx="9" cy="12" r="1.9"/><circle cx="15" cy="12" r="1.9"/><circle cx="9" cy="18.5" r="1.9"/><circle cx="15" cy="18.5" r="1.9"/></svg>',
+  };
+
   var FORMAT = [["", "A4 staand"], ["a3-liggend", "A3 liggend"]];
   var LAYOUT = [["", "Kaart met prijzen"], ["menu", "Vast menu (gecentreerd)"], ["bestellijst", "Bestellijst (met vakjes)"]];
   var BREAK = [["", "Onder de vorige rubriek"], ["nieuwe-kolom", "Nieuwe kolom"], ["nieuwe-pagina", "Nieuwe pagina"], ["naast-vorige", "Naast de vorige rubriek"]];
@@ -277,7 +287,7 @@
     var fmt = d.format === "a3-liggend" ? d.format : "";
     var menu = lay === "menu";
     var h = "";
-    h += '<div class="card' + (openSecs.kaart ? "" : " closed") + '" data-fold="kaart"><div class="card-head"><button type="button" class="icon" data-act="fold" aria-label="Kaart-instellingen open of dicht"><span class="fold">▾</span></button>' +
+    h += '<div class="card' + (openSecs.kaart ? "" : " closed") + '" data-fold="kaart"><div class="card-head"><button type="button" class="icon" data-act="fold" aria-label="Kaart-instellingen open of dicht">' + I.fold + '</button>' +
       '<div class="grow"><div class="kaart-title">' + esc(d.title || cur.slug) + '</div><div class="tiny muted">' + esc(statusText(cur.status)) + " · " + esc(FORMAT.find(function (o) { return o[0] === fmt; })[1]) + " · " + esc((LAYOUT.find(function (o) { return o[0] === lay; }) || LAYOUT[0])[1]) + "</div></div>" +
       '<button type="button" class="btn small" data-act="fold">Kaart-instellingen</button></div><div class="card-body" data-scope="kaart">';
     h += field("Naam van de kaart", "title", d, { hint: "Zo heet hij op de site." });
@@ -295,13 +305,13 @@
       if (!Array.isArray(s.items)) s.items = [];
       var closed = !openSecs["s" + si];
       h += '<div class="card sec' + (closed ? " closed" : "") + '" data-si="' + si + '" data-drag="sec">' +
-        '<div class="card-head"><span class="handle" data-handle title="Slepen om te verplaatsen" aria-hidden="true">⋮⋮</span>' +
-        '<button type="button" class="icon" data-act="fold" aria-label="Rubriek open of dicht"><span class="fold">▾</span></button>' +
+        '<div class="card-head"><span class="handle" data-handle title="Slepen om te verplaatsen" aria-hidden="true">' + I.grip + '</span>' +
+        '<button type="button" class="icon" data-act="fold" aria-label="Rubriek open of dicht">' + I.fold + '</button>' +
         '<div class="grow" data-scope="sec"><input type="text" class="sec-title" data-k="title" value="' + esc(s.title || "") + '" placeholder="Kop van de rubriek" aria-label="Kop van de rubriek"></div>' +
         '<span class="tiny muted">' + s.items.length + (s.items.length === 1 ? " gerecht" : " gerechten") + "</span>" +
-        '<button type="button" class="icon" data-act="sec-up" aria-label="Rubriek omhoog"' + (si === 0 ? " disabled" : "") + ">↑</button>" +
-        '<button type="button" class="icon" data-act="sec-down" aria-label="Rubriek omlaag"' + (si === d.sections.length - 1 ? " disabled" : "") + ">↓</button>" +
-        '<button type="button" class="icon del" data-act="sec-del" aria-label="Rubriek verwijderen">✕</button></div>' +
+        '<button type="button" class="icon" data-act="sec-up" aria-label="Rubriek omhoog"' + (si === 0 ? " disabled" : "") + ">" + I.up + "</button>" +
+        '<button type="button" class="icon" data-act="sec-down" aria-label="Rubriek omlaag"' + (si === d.sections.length - 1 ? " disabled" : "") + ">" + I.down + "</button>" +
+        '<button type="button" class="icon del" data-act="sec-del" aria-label="Rubriek verwijderen">' + I.del + '</button></div>' +
         '<div class="card-body" data-scope="sec">';
       h += field("Tekst onder de kop", "text", s, { area: 1, hint: "Kleine regels, mag leeg." });
       h += '<div class="grid2">' + field("Begint op", "break", s, { select: BREAK }) + field("Opmaak", "style", s, { select: STYLE }) + "</div>";
@@ -309,20 +319,20 @@
       s.items.forEach(function (it, ii) {
         if (!it || typeof it !== "object") return;
         h += '<div class="ed-dish" data-ii="' + ii + '" data-drag="dish" data-scope="dish"><div class="dish-top">' +
-          '<span class="handle" data-handle title="Slepen om te verplaatsen" aria-hidden="true">⋮⋮</span>' +
+          '<span class="handle" data-handle title="Slepen om te verplaatsen" aria-hidden="true">' + I.grip + '</span>' +
           '<input type="text" class="name" data-k="name" value="' + esc(it.name || "") + '" placeholder="Naam van het gerecht" aria-label="Naam van het gerecht">' +
           '<input type="text" class="price" data-k="price" value="' + esc(it.price || "") + '" placeholder="' + (menu ? "+ toeslag" : "12,50") + '" aria-label="Prijs">' +
           (menu ? "" : '<label class="tipbox"><input type="checkbox" data-k="tip"' + (it.tip ? " checked" : "") + "> Tip</label>") +
-          '<button type="button" class="icon" data-act="dish-up" aria-label="Gerecht omhoog"' + (ii === 0 ? " disabled" : "") + ">↑</button>" +
-          '<button type="button" class="icon" data-act="dish-down" aria-label="Gerecht omlaag"' + (ii === s.items.length - 1 ? " disabled" : "") + ">↓</button>" +
-          '<button type="button" class="icon del" data-act="dish-del" aria-label="Gerecht verwijderen">✕</button></div>' +
+          '<button type="button" class="icon" data-act="dish-up" aria-label="Gerecht omhoog"' + (ii === 0 ? " disabled" : "") + ">" + I.up + "</button>" +
+          '<button type="button" class="icon" data-act="dish-down" aria-label="Gerecht omlaag"' + (ii === s.items.length - 1 ? " disabled" : "") + ">" + I.down + "</button>" +
+          '<button type="button" class="icon del" data-act="dish-del" aria-label="Gerecht verwijderen">' + I.del + '</button></div>' +
           '<textarea data-k="desc" rows="' + Math.max(1, String(it.desc || "").split("\n").length) + '" placeholder="Omschrijving (elke regel op een eigen regel)" aria-label="Omschrijving">' + esc(it.desc || "") + "</textarea>";
         if (!menu) {
           h += '<div class="extras">';
           (Array.isArray(it.extras) ? it.extras : []).forEach(function (x, xi) {
             h += '<div class="extra" data-xi="' + xi + '" data-scope="extra"><span class="plus">+</span><input type="text" data-k="name" value="' + esc((x && x.name) || "") + '" placeholder="Extra, bv. friet" aria-label="Extra">' +
               '<input type="text" class="price" data-k="price" value="' + esc((x && x.price) || "") + '" placeholder="2,50" aria-label="Prijs van de extra">' +
-              '<button type="button" class="icon del" data-act="extra-del" aria-label="Extra verwijderen">✕</button></div>';
+              '<button type="button" class="icon del" data-act="extra-del" aria-label="Extra verwijderen">' + I.del + '</button></div>';
           });
           h += '<button type="button" class="link tiny" data-act="extra-add">+ extra met prijs</button></div>';
         }
