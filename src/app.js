@@ -518,7 +518,7 @@
     var d = cur.data;
     var html = TrienMenu.document(d, { fonts: fonts() });
     // On screen: grey desk with the sheets on it (does not change the measurements of a sheet)
-    html = html.replace("</style>", "\nhtml{text-rendering:geometricPrecision}html,body{background:transparent!important}.tm{background:transparent!important;padding:24px 0}.tm .page{margin:0 auto 28px;box-shadow:0 2px 18px rgba(60,40,30,.22)}</style>");
+    html = html.replace("</style>", "\nhtml{text-rendering:geometricPrecision}html,body{background:#e9e4df!important}.tm{background:#e9e4df!important;padding:24px 0}.tm .page{margin:0 auto 28px;box-shadow:0 2px 18px rgba(60,40,30,.22)}</style>");
     lastSize = TrienMenu.size(d);
     var y = $("pv-scroll").scrollTop;
     PV.onload = function () {
