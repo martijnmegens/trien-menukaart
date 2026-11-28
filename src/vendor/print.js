@@ -61,6 +61,8 @@
       ".tm .n{font-weight:700;font-size:10pt;line-height:1.25}",
       ".tm .p{font-weight:700;font-size:10pt;white-space:nowrap;font-variant-numeric:tabular-nums}",
       ".tm .d{color:var(--mute);font-size:8.6pt;line-height:1.35}",
+      // A description stops where the price column starts (Martijn, 28 Nov 2026): it never runs under the price.
+      ".tm .it:has(>.row>.p)>.d{padding-right:13mm}",
       ".tm .x{color:var(--mute);font-size:8.6pt;padding-left:3mm}.tm .x .p{font-size:8.6pt;color:var(--mute)}",
       ".tm .tip{display:inline-block;background:var(--acc);color:#fff;font-size:6.6pt;letter-spacing:.08em;text-transform:uppercase;padding:.5mm 1.6mm;border-radius:2px;vertical-align:1px;margin-left:1mm}",
       ".tm .bot{margin-top:auto;display:flex;justify-content:space-between;gap:6mm;color:var(--mute);font-size:8pt;padding-top:4mm;border-top:1px solid var(--line)}",
