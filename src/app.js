@@ -518,12 +518,12 @@
     var d = cur.data;
     var html = TrienMenu.document(d, { fonts: fonts() });
     // On screen: grey desk with the sheets on it (does not change the measurements of a sheet)
-    html = html.replace("</style>", "\nhtml,body{background:transparent!important}.tm{background:transparent!important;padding:24px 0}.tm .page{margin:0 auto 28px;box-shadow:0 2px 18px rgba(60,40,30,.22)}</style>");
+    html = html.replace("</style>", "\nhtml{text-rendering:geometricPrecision}html,body{background:transparent!important}.tm{background:transparent!important;padding:24px 0}.tm .page{margin:0 auto 28px;box-shadow:0 2px 18px rgba(60,40,30,.22)}</style>");
     lastSize = TrienMenu.size(d);
     var y = $("pv-scroll").scrollTop;
     PV.onload = function () {
       var doc = PV.contentDocument;
-      var go = function () { fit(); check(doc); $("pv-scroll").scrollTop = y; };
+      var go = function () { measure(); check(doc); fit(); $("pv-scroll").scrollTop = y; };
       if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(go); else go();
     };
     PV.srcdoc = html;
@@ -531,21 +531,30 @@
     $("pv-info").textContent = (d.format === "a3-liggend" ? "A3 liggend" : "A4 staand") + " · " + n + (n === 1 ? " pagina" : " pagina's");
   }
   function doc0Pages(d) { return 1 + (d.sections || []).filter(function (s, i) { return i > 0 && s && s.break === "nieuwe-pagina"; }).length; }
-  function fit() {
+  // The sheet is drawn at its real size and then shown smaller with CSS zoom inside the frame (not transform: scale,
+  // which shrinks a picture of the text and makes it jagged on Windows). Measured once per drawing at zoom 1.
+  var nat = null;
+  function measure() {
     var doc = PV.contentDocument;
     if (!doc || !doc.body) return;
-    var pageW = doc.querySelector(".tm .page");
-    var w = pageW ? pageW.offsetWidth + 48 : 900;
+    doc.documentElement.style.zoom = "";
+    var pg = doc.querySelector(".tm .page");
+    var w = pg ? pg.offsetWidth + 48 : 900;
     PV.style.width = w + "px";
-    var h = doc.documentElement.scrollHeight;
+    nat = { w: w, h: doc.documentElement.scrollHeight };
+  }
+  function fit() {
+    var doc = PV.contentDocument;
+    if (!doc || !doc.body || !nat) return;
     var avail = $("pv-scroll").clientWidth - 32;
-    var k = zoom ? 1 : Math.min(1, avail / w);
+    var k = zoom ? 1 : Math.min(1, avail / nat.w);
+    doc.documentElement.style.zoom = k === 1 ? "" : String(k);
+    var w = Math.ceil(nat.w * k), h = Math.ceil(nat.h * k);
     PV.style.width = w + "px";
     PV.style.height = h + "px";
-    PV.style.transform = "scale(" + k + ")";
     var box = $("pv-box");
-    box.style.width = Math.ceil(w * k) + "px";
-    box.style.height = Math.ceil(h * k) + "px";
+    box.style.width = w + "px";
+    box.style.height = h + "px";
   }
   window.addEventListener("resize", debounce(fit, 100));
   function check(doc) {

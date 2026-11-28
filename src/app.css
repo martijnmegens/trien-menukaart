@@ -134,7 +134,7 @@ h3.part { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; colo
 .warn b { font-weight: 700; }
 .pv-scroll { flex: 1; overflow: auto; padding: 16px; }
 .pv-box { position: relative; margin: 0 auto; overflow: hidden; }
-.pv-box iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
+.pv-box iframe { position: absolute; left: 0; top: 0; border: 0; background: transparent; }
 
 /* dialog */
 .dlg { border: 1px solid var(--ui-line); border-radius: 14px; padding: 24px; width: min(460px, 92vw); color: var(--ui-ink); }
