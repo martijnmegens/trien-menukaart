@@ -3,8 +3,10 @@
 Desktop app (Mac + Windows) in which Trien edits and prints its menus. The data lives in MMCMS
 (repo `martijnmegens/headless-server`, collection `menukaarten` of site `trien`); this app is only an editor.
 
-## Status (28 Nov 2026)
-Built (first version, 0.1.0), not pushed yet: push on Martijn's "go", then GitHub Actions makes the installers.
+## Status (30 Nov 2026)
+Released: v0.1.3 (30 Nov 2026; offline copy of print.js: descriptions stop at the price column), before that v0.1.2.
+A tag `v*` makes the GitHub release with .dmg/.msi/.exe; a push to main only builds test installers.
+First version 0.1.0 (28 Nov 2026):
 Tested on MM-LINUX in Chromium against a local MMCMS (seed of the 6 menus): open all 6, edit, drag, add/remove,
 save (PUT), 409 conflict dialog, new menu + delete, overflow warning, pdf step (mocked), print (the printed PDF has
 exactly the same words at the same positions as the print page). The Rust part passes `cargo check` on Linux
