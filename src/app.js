@@ -578,8 +578,10 @@
   }
 
   // ---------------------------------------------------------------- print
-  function doPrint() {
+  // invert = the same card light on dark ("Afdrukken omgekeerd", 2 Dec 2026): class "inv" next to "tm" (print.js).
+  function doPrint(invert) {
     if (!cur || !window.TrienMenu) return;
+    $("printtm").classList.toggle("inv", invert === true);
     var d = cur.data, sz = TrienMenu.size(d);
     var st = $("print-css");
     if (!st) { st = document.createElement("style"); st.id = "print-css"; document.head.appendChild(st); }
@@ -588,13 +590,15 @@
     var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     fontsReady.then(function () { window.print(); });
   }
-  $("print").addEventListener("click", doPrint);
+  $("print").addEventListener("click", function () { doPrint(false); });
+  $("print-inv").addEventListener("click", function () { doPrint(true); });
 
   // ---------------------------------------------------------------- save + pdf
   var saving = false;
   function updateButtons() {
     $("save").disabled = !cur || saving;
     $("print").disabled = !cur || !window.TrienMenu;
+    $("print-inv").disabled = !cur || !window.TrienMenu;
     $("save").textContent = cur && !dirty() && cur.status === "live" ? "Opnieuw op de site zetten" : "Opslaan en op de site";
     if (cur && dirty() && !saving) setStatus("Niet opgeslagen wijzigingen", "busy");
     else if (cur && !saving && $("status").textContent === "Niet opgeslagen wijzigingen") setStatus("");

@@ -3,7 +3,8 @@
 // turns into the pdf), by tools/trien-menukaarten/gen.js and by the desktop app (live preview of unsaved edits).
 // Never copy this layout elsewhere: change it here. Approved style: docs/project/trien-menukaarten.md.
 //
-//   TrienMenu.document(data, { fonts: { regular: url, bold: url } })  -> full HTML document (string)
+//   TrienMenu.document(data, { fonts: { regular: url, bold: url }, invert: true })  -> full HTML document (string)
+//   inverted = class "inv" next to "tm" on the wrapper (cream on brown; print page ?invert=1)
 //   TrienMenu.css(fonts) / TrienMenu.pages(data)                      -> the parts, to put in an existing page
 //   TrienMenu.size(data)                                              -> { width: "210mm", height: "297mm" }
 //   TrienMenu.overflow(rootElement)                                   -> ["pagina 2: 14 mm te lang", ...] (browser only)
@@ -37,6 +38,9 @@
     var ff = function (url, w) { return url ? '@font-face{font-family:"DM Sans";src:url("' + url + '") format("woff2");font-weight:' + w + "}" : ""; };
     return ff(fonts.regular, 400) + ff(fonts.bold, 700) + [
       ":root{--bg:#fff;--panel:#f5f2ef;--line:#d9d4cf;--ink:#111;--mute:#5b5b5b;--acc:#8a6a58}",
+      // Inverted (2 Dec 2026, Martijn): <div class="tm inv"> = cream text on Trien brown, brass accents.
+      ".tm.inv{--bg:#2e201a;--panel:#3e2e22;--line:#6b5747;--ink:#f8f7f2;--mute:#cdbfb2;--acc:#cfa76a}",
+      ".tm.inv .tip{color:#2e201a}",
       ".tm,.tm *{box-sizing:border-box;margin:0;padding:0}",
       ".tm{background:var(--bg);color:var(--ink);font-family:\"DM Sans\",\"Century Gothic\",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}",
       ".tm .page{position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;break-after:page;page-break-after:always}",
@@ -193,7 +197,7 @@
     var title = "Trien – " + (str(d && (d.print_title || d.title)) || "menukaart");
     return '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>' + esc(title) + "</title>" +
       "<style>" + css(o.fonts) + "\n@page{size:" + sz.width + " " + sz.height + ";margin:0}html,body{margin:0;background:#fff}</style></head>" +
-      '<body><div class="tm">' + pages(d) + "</div></body></html>";
+      '<body><div class="tm' + (o.invert ? " inv" : "") + '">' + pages(d) + "</div></body></html>";
   }
 
   // Pages whose content runs past the bottom (browser only): shown as a warning in the app.
