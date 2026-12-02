@@ -90,6 +90,9 @@
       ".tm .fld div{display:flex;align-items:flex-end;gap:3mm;font-size:9pt;color:var(--mute)}",
       ".tm .fld div span{flex:1;border-bottom:1px solid #888;height:7mm}",
       ".tm .ord .it .row{justify-content:flex-start}.tm .ord .it .row .p{margin-left:auto}",
+      // Order list (2 Dec 2026, Martijn): the description starts under the name (after the box) and stops before the
+      // price column (prices there are wider, "€ 19,50 p.p.").
+      ".tm .ord .it>.d{padding-left:13.5mm}.tm .ord .it:has(>.row>.p)>.d{padding-right:27mm}",
       ".tm .cols{display:grid;gap:0 11mm;flex:1;align-content:start}",
       ".tm .a4 .cols{gap:0 10mm}",
       ".tm .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}",
