@@ -147,6 +147,33 @@
   }
 
   // sections -> pages (break: nieuwe-pagina) -> columns (break: nieuwe-kolom) -> rows (break: naast-vorige = pair)
+  // Layout "menu": a short menu gets bigger type (2 Dec 2026, Martijn: "bigger font on this one, but with more rows back
+  // to this font"). Estimates the height of the page's courses at scale k (mm, from the font sizes and line breaks
+  // below) and returns the largest k from 1 to 1.8 (steps of .05) that fills at most 85% of the free height of an A4
+  // or A3 page. 1 = the normal size (long menus stay as they were). Sums, not measuring: same result in the print
+  // page (pdf), the desktop app and gen.js.
+  function fit(list, note, price) {
+    var tight = list.length > 5, free = 228;                 // mm between header and footer
+    var lineN = 10.5 * 1.25 * 0.3528, lineD = 9 * 1.35 * 0.3528, charW = 9 * 0.5 * 0.3528;
+    var rows = function (t, k) { return Math.max(1, Math.ceil(String(t).length * charW * k / 170)); };
+    var height = function (k) {
+      var mm = 0;
+      list.forEach(function (s) {
+        mm += 4 + 1.8 + (tight ? 3.6 : 5.5) + lines(s.text).length * lineD + (str(s.note) ? lineD : 0);
+        arr(s.items).forEach(function (it) {
+          if (!it || !str(it.name)) return;
+          mm += rows(str(it.name) + " " + str(it.price), k) * lineN + (tight ? 1.2 : 1.8);
+          lines(it.desc).forEach(function (l) { mm += rows(l, k) * lineD; });
+        });
+      });
+      mm += lines(note).length ? lines(note).length * 4.8 + 15 : 0;
+      mm += price ? 16 : 0;
+      return mm * k;
+    };
+    for (var k = 1.8; k > 1; k = Math.round((k - 0.05) * 100) / 100) if (height(k) <= free * 0.85) return k;
+    return 1;
+  }
+
   function split(d) {
     var pages = [[[]]];
     arr(d.sections).forEach(function (s, i) {
@@ -178,7 +205,9 @@
         var list = [].concat.apply([], cols);
         var note = pi === 0 && str(d.note) ? '<div class="box intro">' + lines(d.note).map(function (l) { return '<div class="d">' + esc(l) + "</div>"; }).join("") + "</div>" : "";
         var price = last && str(d.price) ? '<div><span class="price">' + (str(d.price_label) ? "<small>" + esc(str(d.price_label)) + "</small>" : "") + esc(str(d.price)) + "</span></div>" : "";
-        body = '<div class="set' + (list.length > 5 ? " tight" : "") + '">' + note + list.map(course).join("") + price + "</div>";
+        var k = fit(list, pi === 0 ? d.note : "", last && str(d.price));
+        var inner = note + list.map(course).join("") + price;
+        body = '<div class="set' + (list.length > 5 ? " tight" : "") + '">' + (k > 1 ? '<div style="zoom:' + k + '">' + inner + "</div>" : inner) + "</div>";
       } else {
         var intro = "";
         if (pi === 0 && d.layout === "bestellijst") intro = '<div class="box fld"><div>Naam<span></span></div><div>Telefoon<span></span></div><div>Afhaaldatum<span></span></div><div>Bedrag<span></span></div></div>';
