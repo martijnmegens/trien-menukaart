@@ -8,6 +8,7 @@
 //   TrienMenu.css(fonts) / TrienMenu.pages(data)                      -> the parts, to put in an existing page
 //   TrienMenu.size(data)                                              -> { width: "210mm", height: "297mm" }
 //   TrienMenu.overflow(rootElement)                                   -> ["pagina 2: 14 mm te lang", ...] (browser only)
+//   TrienMenu.fitPages(rootElement)                                   -> layout "menu": biggest type that fits (browser, after fonts)
 //
 // data = { title, print_title, print_sub, format: a4|a3-liggend, layout: kaart|menu|bestellijst, note, price_label,
 //          price, footer, sections: [{ title, text, items: [{ name, price, desc, tip, extras: [{ name, price }] }],
@@ -148,8 +149,9 @@
 
   // sections -> pages (break: nieuwe-pagina) -> columns (break: nieuwe-kolom) -> rows (break: naast-vorige = pair)
   // Layout "menu": a short menu gets bigger type (2 Dec 2026, Martijn: "bigger font on this one, but with more rows back
-  // to this font"). Estimates the height of the page's courses at scale k (mm, from the font sizes and line breaks
-  // below) and returns the largest k from 1 to 1.8 (steps of .05) that fills at most 85% of the free height of an A4
+  // to this font"; header and footer always stay the same). fitPages() below MEASURES in the browser (print page,
+  // app); this estimate is only the starting size for a caller that doesn't measure. Estimates the height of the page's courses at scale k (mm, from the font sizes and line breaks
+  // below) and returns the largest k from 1 to 2.5 (steps of .05) that fills at most 85% of the free height of an A4
   // or A3 page. 1 = the normal size (long menus stay as they were). Sums, not measuring: same result in the print
   // page (pdf), the desktop app and gen.js.
   function fit(list, note, price) {
@@ -170,7 +172,7 @@
       mm += price ? 16 : 0;
       return mm * k;
     };
-    for (var k = 1.8; k > 1; k = Math.round((k - 0.05) * 100) / 100) if (height(k) <= free * 0.85) return k;
+    for (var k = 2.5; k > 1; k = Math.round((k - 0.05) * 100) / 100) if (height(k) <= free * 0.85) return k;
     return 1;
   }
 
@@ -207,7 +209,7 @@
         var price = last && str(d.price) ? '<div><span class="price">' + (str(d.price_label) ? "<small>" + esc(str(d.price_label)) + "</small>" : "") + esc(str(d.price)) + "</span></div>" : "";
         var k = fit(list, pi === 0 ? d.note : "", last && str(d.price));
         var inner = note + list.map(course).join("") + price;
-        body = '<div class="set' + (list.length > 5 ? " tight" : "") + '">' + (k > 1 ? '<div style="zoom:' + k + '">' + inner + "</div>" : inner) + "</div>";
+        body = '<div class="set' + (list.length > 5 ? " tight" : "") + '"><div class="fz" style="zoom:' + k + '">' + inner + "</div></div>";
       } else {
         var intro = "";
         if (pi === 0 && d.layout === "bestellijst") intro = '<div class="box fld"><div>Naam<span></span></div><div>Telefoon<span></span></div><div>Afhaaldatum<span></span></div><div>Bedrag<span></span></div></div>';
@@ -233,6 +235,24 @@
   }
 
   // Pages whose content runs past the bottom (browser only): shown as a warning in the app.
+  // Measured fit for layout "menu" (2 Dec 2026): the largest zoom (1 to 2.5, steps of .05) of the middle
+  // block (.fz) whose height is at most 85% of the free space and whose lines fit the width. Header and footer
+  // never scale. Call after the fonts have loaded: TrienMenu.fitPages(rootElement).
+  // All pages of one card get the same size: the smallest that fits on every page.
+  function fitPages(rootEl) {
+    var all = [].slice.call((rootEl || root.document).querySelectorAll(".tm .set > .fz")), min = 2.5;
+    if (!all.length || !all[0].parentNode.getBoundingClientRect().height) return; // not laid out (hidden): keep the estimate
+    all.forEach(function (fz) {
+      var room = fz.parentNode.getBoundingClientRect(), best = 1;
+      for (var k = 2.5; k >= 1; k = Math.round((k - 0.05) * 100) / 100) {
+        fz.style.zoom = k;
+        if (fz.getBoundingClientRect().height <= room.height * 0.85 && fz.scrollWidth <= fz.clientWidth + 1) { best = k; break; }
+      }
+      min = Math.min(min, best);
+    });
+    all.forEach(function (fz) { fz.style.zoom = min; });
+  }
+
   function overflow(rootEl) {
     var out = [];
     (rootEl || root.document).querySelectorAll(".tm .page").forEach(function (pg, i) {
@@ -244,7 +264,7 @@
     return out;
   }
 
-  var api = { css: css, pages: pages, document: document, size: size, overflow: overflow, esc: esc };
+  var api = { css: css, pages: pages, document: document, size: size, overflow: overflow, fitPages: fitPages, esc: esc };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.TrienMenu = api;
 })(typeof self !== "undefined" ? self : this);

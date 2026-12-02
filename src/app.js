@@ -533,7 +533,8 @@
     var y = $("pv-scroll").scrollTop;
     PV.onload = function () {
       var doc = PV.contentDocument;
-      var go = function () { measure(); check(doc); fit(); $("pv-scroll").scrollTop = y; };
+      // Layout "menu": biggest type that fits, measured in the sheet (print.js fitPages; header/footer stay the same).
+      var go = function () { if (TrienMenu.fitPages) TrienMenu.fitPages(doc); measure(); check(doc); fit(); $("pv-scroll").scrollTop = y; };
       if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(go); else go();
     };
     PV.srcdoc = html;
@@ -587,6 +588,9 @@
     if (!st) { st = document.createElement("style"); st.id = "print-css"; document.head.appendChild(st); }
     st.textContent = TrienMenu.css(fonts()) + "\n@page{size:" + sz.width + " " + sz.height + ";margin:0}";
     $("printtm").innerHTML = TrienMenu.pages(d);
+    // The print copy is hidden until printing, so it can't be measured: take the size the preview measured.
+    var pvz = PV.contentDocument && PV.contentDocument.querySelector(".tm .set > .fz");
+    if (pvz) [].forEach.call($("printtm").querySelectorAll(".set > .fz"), function (el) { el.style.zoom = pvz.style.zoom; });
     var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     fontsReady.then(function () { window.print(); });
   }

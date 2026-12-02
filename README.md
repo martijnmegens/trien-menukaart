@@ -4,7 +4,7 @@ Desktop app (Mac + Windows) in which Trien edits and prints its menus. The data 
 (repo `martijnmegens/headless-server`, collection `menukaarten` of site `trien`); this app is only an editor.
 
 ## Status (30 Nov 2026)
-Released: v0.1.3 (30 Nov 2026; offline copy of print.js: descriptions stop at the price column), before that v0.1.2. v0.1.4 (2 Dec 2026, not tagged yet): "Afdrukken omgekeerd" (cream on Trien brown, class `inv` from print.js).
+Released: v0.1.3 (30 Nov 2026; offline copy of print.js: descriptions stop at the price column), before that v0.1.2. v0.1.4 (2 Dec 2026): "Afdrukken omgekeerd". v0.1.5 (2 Dec 2026, not tagged yet): preview measures the type size of short menus (print.js fitPages), printing takes that size.
 A tag `v*` makes the GitHub release with .dmg/.msi/.exe; a push to main only builds test installers.
 First version 0.1.0 (28 Nov 2026):
 Tested on MM-LINUX in Chromium against a local MMCMS (seed of the 6 menus): open all 6, edit, drag, add/remove,
