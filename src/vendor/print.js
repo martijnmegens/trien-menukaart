@@ -12,7 +12,7 @@
 //
 // data = { title, print_title, print_sub, format: a4|a3-liggend, layout: kaart|menu|bestellijst, note, price_label,
 //          price, footer, sections: [{ title, text, items: [{ name, price, desc, tip, extras: [{ name, price }] }],
-//          note, break: nieuwe-kolom|nieuwe-pagina|naast-vorige, style: kader|uitgelicht }] }
+//          note, break: nieuwe-kolom|nieuwe-pagina|naast-vorige, style: kader|uitgelicht|paginakop }] }
 (function (root) {
   "use strict";
   var LOGO = "M20.709 7.886v2.114c0.738-0.903 1.591-1.578 2.557-2.025 0.966-0.426 2.139-0.662 3.519-0.709v4.525c-1.996 0.156-3.46 0.77-4.392 1.842-0.937 1.089-1.405 2.728-1.405 4.918v12.854h-4.367v-23.519h4.089zM16.62 0v4.228h-5.975v27.177h-4.627v-27.177h-6.019v-4.228h16.62zM34.646 7.861v23.544h-4.367v-23.544h4.367zM34.646 0v5.171h-4.367v-5.171h4.367zM56.297 8.759c1.793 1.089 3.217 2.553 4.272 4.392 1.059 1.84 1.603 3.892 1.633 6.158 0 0.523-0.044 1.274-0.133 2.253h-19.456c0.489 1.979 1.424 3.542 2.804 4.69 1.38 1.135 3.036 1.717 4.968 1.747 1.397 0 2.662-0.344 3.797-1.032 1.131-0.675 2.080-1.665 2.848-2.968h4.411c-0.595 1.641-1.452 3.059-2.57 4.253-1.122 1.198-2.418 2.118-3.886 2.759-1.489 0.646-3.084 0.975-4.785 0.987-2.224-0.029-4.238-0.595-6.044-1.696-1.81-1.105-3.251-2.593-4.323-4.462-1.076-1.869-1.62-3.954-1.633-6.253 0.013-2.329 0.557-4.43 1.633-6.304 1.072-1.882 2.513-3.384 4.323-4.506 1.823-1.101 3.869-1.667 6.139-1.696 2.207 0.029 4.207 0.588 6 1.677zM56.665 14.62c-0.705-1.059-1.616-1.903-2.734-2.532-1.122-0.624-2.35-0.945-3.684-0.962-1.101 0-2.158 0.222-3.171 0.665-1.025 0.447-1.899 1.076-2.62 1.886-0.553 0.599-0.96 1.219-1.221 1.861-0.257 0.646-0.464 1.527-0.62 2.646h15.222c-0.093-1.316-0.483-2.504-1.171-3.563zM79.316 11.905c-0.857-0.426-1.821-0.639-2.892-0.639-1.916 0.013-3.403 0.662-4.462 1.949-1.059 1.291-1.595 3.086-1.607 5.386v12.804h-4.462v-23.519h4.089v2.481c0.785-1.025 1.766-1.8 2.943-2.323 1.169-0.519 2.51-0.778 4.025-0.778 1.962 0.013 3.671 0.418 5.127 1.215 1.473 0.814 2.616 1.941 3.43 3.38 0.81 1.456 1.224 3.158 1.241 5.108v14.437h-4.437v-12.804c0-1.152-0.078-2.127-0.234-2.924-0.152-0.81-0.405-1.483-0.76-2.019-0.473-0.751-1.139-1.335-2-1.753z";
@@ -97,6 +97,11 @@
       ".tm .cols{display:grid;gap:0 11mm;flex:1;align-content:start}",
       ".tm .a4 .cols{gap:0 10mm}",
       ".tm .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}",
+      // Paginakop (14 Dec 2026, Martijn): a heading over the full width; the columns under it start fresh.
+      ".tm .pk{font-size:14pt;font-weight:700;line-height:1.1;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:0;padding:0;margin:0 0 5mm}",
+      ".tm .band+.band .pk{margin-top:3mm}",
+      ".tm .band .cols{flex:none}",
+      ".tm .band .it{margin-bottom:1.5mm}.tm .band .sec{margin-bottom:5mm}",
       ".tm .small{color:var(--mute);font-size:8.6pt;line-height:1.5}",
       ".tm .sec>.small{margin:-1mm 0 2.5mm}",
       "@page{margin:0}",
@@ -176,6 +181,8 @@
     return 1;
   }
 
+  // A page is a list of columns; a "paginakop" section starts a band: { head, cols } (heading over the full width,
+  // columns under it). A page without one has a single band without head, as before.
   function split(d) {
     var pages = [[[]]];
     arr(d.sections).forEach(function (s, i) {
@@ -183,9 +190,28 @@
       var pg = pages[pages.length - 1];
       if (s.break === "nieuwe-pagina" && i > 0) pages.push([[s]]);
       else if (s.break === "nieuwe-kolom" && pg[pg.length - 1].length) pg.push([s]);
+      else if (s.style === "paginakop" && pg[pg.length - 1].length) pg.push([s]);
       else pg[pg.length - 1].push(s);
     });
     return pages;
+  }
+  // columns of one page -> bands: a column starting with a paginakop opens a new band; others join the current one
+  function bands(cols) {
+    var out = [{ head: null, cols: [] }];
+    cols.forEach(function (c) {
+      if (c.length && c[0].style === "paginakop") {
+        out.push({ head: c[0], cols: [] });
+        var rest = c.slice(1);
+        if (rest.length) out[out.length - 1].cols.push(rest);
+      } else out[out.length - 1].cols.push(c);
+    });
+    return out.filter(function (b) { return b.head || b.cols.some(function (c) { return c.length; }); });
+  }
+  function grid(cols, d) {
+    var filled = cols.filter(function (c) { return c.length; });
+    return filled.length > 1
+      ? '<div class="cols" style="grid-template-columns:repeat(' + filled.length + ',1fr)">' + filled.map(function (c) { return "<div>" + column(c, d) + "</div>"; }).join("") + "</div>"
+      : column(filled[0] || [], d);
   }
   function column(list, d) {
     var out = "", i = 0;
@@ -214,10 +240,10 @@
         var intro = "";
         if (pi === 0 && d.layout === "bestellijst") intro = '<div class="box fld"><div>Naam<span></span></div><div>Telefoon<span></span></div><div>Afhaaldatum<span></span></div><div>Bedrag<span></span></div></div>';
         if (pi === 0 && str(d.note)) intro += '<div class="box intro" style="margin:0 0 6mm;max-width:none">' + lines(d.note).map(function (l) { return '<div class="d">' + esc(l) + "</div>"; }).join("") + "</div>";
-        var filled = cols.filter(function (c) { return c.length; });
-        body = filled.length > 1
-          ? '<div class="cols" style="grid-template-columns:repeat(' + filled.length + ',1fr)">' + filled.map(function (c) { return "<div>" + column(c, d) + "</div>"; }).join("") + "</div>"
-          : column(filled[0] || [], d);
+        var bs = bands(cols);
+        body = bs.length === 1 && !bs[0].head
+          ? grid(bs[0].cols, d)
+          : bs.map(function (b) { return '<div class="band">' + (b.head ? '<h2 class="pk">' + esc(str(b.head.title)) + "</h2>" + small(b.head.text) : "") + grid(b.cols, d) + "</div>"; }).join("");
         body = intro + body;
         if (last && str(d.price)) body += '<div style="text-align:center"><span class="price">' + (str(d.price_label) ? "<small>" + esc(str(d.price_label)) + "</small>" : "") + esc(str(d.price)) + "</span></div>";
       }
